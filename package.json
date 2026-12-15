@@ -22,5 +22,6 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  }
+  },
+  "test": "node --experimental-strip-types --test src/lib/cost-engine.test.ts"
 }
