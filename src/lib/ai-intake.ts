@@ -1,4 +1,4 @@
-import { QualityRequirement, TaskType, WorkloadLine } from '../types/workload.ts';
+import type { QualityRequirement, TaskType, WorkloadLine } from '../types/workload.ts';
 import { LLM_MODELS } from '../data/models.ts';
 
 const VALID_TASKS: TaskType[] = ['chat', 'classification', 'summarisation', 'code_generation', 'rag_qa', 'agentic'];
