@@ -1,8 +1,8 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import { calculateCostReport, evaluateWorkloadLine } from './cost-engine';
-import { validateAndNormalizeIntake } from './ai-intake';
-import { WorkloadLine } from '../types/workload';
+import assert from "node:assert/strict";
+import test from "node:test";
+import { calculateCostReport, evaluateWorkloadLine } from "./cost-engine.ts";
+import { validateAndNormalizeIntake } from "./ai-intake.ts";
+import { WorkloadLine } from "../types/workload.ts";
 const sampleLine: WorkloadLine = {
   id: 'w-1',
   label: 'Support Classifier',
