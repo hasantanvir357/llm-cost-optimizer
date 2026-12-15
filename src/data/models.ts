@@ -1,4 +1,4 @@
-import { LlmModel, ProviderId, TaskType } from '@/types/workload';
+import { LlmModel, ProviderId, TaskType } from '../types/workload.ts';
 
 export const PROVIDERS: { id: ProviderId; name: string }[] = [
   { id: 'openai', name: 'OpenAI' },

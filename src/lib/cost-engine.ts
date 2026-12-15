@@ -1,4 +1,4 @@
-import { findModelById, LLM_MODELS, TASK_LABELS } from '@/data/models';
+import { findModelById, LLM_MODELS, TASK_LABELS } from '../data/models.ts';
 import {
   CostReportSummary,
   LeverBreakdown,
@@ -8,7 +8,7 @@ import {
   QualityRequirement,
   TaskType,
   WorkloadLine,
-} from '@/types/workload';
+} from '../types/workload.ts';
 
 const ROUTING_EASY_SHARE = 0.35; // 35% of requests routed to a smaller/cheaper model when eligible
 const COMMITTED_CAPACITY_DISCOUNT = 0.2; // 20% flat discount on remaining spend
