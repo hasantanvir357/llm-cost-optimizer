@@ -11,7 +11,7 @@
 ## Day 2 — 2026-12-16
 
 **Hours worked:** 2
-**Shipped today:** Implemented deterministic cost engine (`cost-engine.ts`), added 8 automated unit tests (`cost-engine.test.ts`), configured `.github/workflows/ci.yml`, and started Plain-English AI intake and cost guardrails.
-**Learned:** Explicit type-only imports and relative `.ts` paths keep Node's test runner and TypeScript type-checker aligned without extra heavy test frameworks.
-**Stuck on:** Resolving module resolution and type-only import errors under Node's test runner.
-**Tomorrow:** Build the interactive UI (workload form, plain-English box, results view with chart, and shareable report link).
+**Shipped today:** Built Plain-English AI intake API (`/api/parse-workload`), IP rate-limiting and daily spend safety guardrails (`rate-limit.ts`), `PROMPTS.md`, interactive UI (`PlainEnglishBox`, `WorkloadForm`, `ResultsView`, `page.tsx`), hardened cost-engine/URL/localStorage validation, expanded unit tests to 12/12 passing, and got CI green.
+**Learned:** Strict input sanitization, safe URL encoding, and sequential lever math keep calculations deterministic and UI state resilient across reloads and shareable links.
+**Stuck on:** Resolving a `LayoutProps` type error and Node 24 test-flag alignment in GitHub Actions CI before getting a green run.
+**Tomorrow:** Polish any remaining edge cases, prepare shareable/printable report flow, and run a mentor follow-up review ahead of the deadline.
