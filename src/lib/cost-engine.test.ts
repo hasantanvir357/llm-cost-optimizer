@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateCostReport, evaluateWorkloadLine } from "./cost-engine.ts";
 import { validateAndNormalizeIntake } from "./ai-intake.ts";
+import { decodeWorkloadParam, encodeWorkloadParam, sanitizeWorkloadLines } from "./share-link.ts";
 import type { WorkloadLine } from "../types/workload.ts";
 const sampleLine: WorkloadLine = {
   id: 'w-1',
@@ -135,4 +136,95 @@ test('8. Rejects malformed LLM intake payload cleanly for manual fallback', () =
   const invalid = validateAndNormalizeIntake({ badField: true });
   assert.equal(invalid.valid, false);
   assert.equal(invalid.lines.length, 0);
+});
+
+test('9. inferredFields are scoped per line, never accumulated across lines', () => {
+  const parsed = validateAndNormalizeIntake({
+    lines: [
+      // Line 1 omits several fields → they are inferred for line 1 only.
+      { label: 'Sparse line', modelId: 'gpt-4o' },
+      // Line 2 is fully specified → must not inherit line 1's inferred fields.
+      {
+        id: 'w-2',
+        label: 'Complete line',
+        modelId: 'claude-sonnet-4',
+        monthlyRequests: 5000,
+        avgInputTokens: 100,
+        avgOutputTokens: 50,
+        taskType: 'chat',
+        qualityRequirement: 'good_enough',
+        repeatedPrefixShare: 0.2,
+        batchableShare: 0.1,
+      },
+    ],
+  });
+  assert.equal(parsed.valid, true);
+  const [first, second] = parsed.lines;
+  assert.ok((first.inferredFields ?? []).length > 0, 'line 1 should record its own inferred fields');
+  assert.deepEqual(second.inferredFields, [], 'line 2 must not accumulate line 1\'s inferred fields');
+});
+
+test('10. Zero, negative and NaN inputs never produce NaN or negative costs', () => {
+  const dirty: WorkloadLine = {
+    ...sampleLine,
+    id: 'w-dirty',
+    monthlyRequests: Number.NaN,
+    avgInputTokens: -100,
+    avgOutputTokens: Number.POSITIVE_INFINITY,
+    repeatedPrefixShare: Number.NaN,
+    batchableShare: 2,
+    qualityRequirement: 'not-a-real-quality' as WorkloadLine['qualityRequirement'],
+    taskType: 'not-a-real-task' as WorkloadLine['taskType'],
+  };
+  const res = evaluateWorkloadLine(dirty);
+  const values = [
+    res.currentMonthlyCost,
+    res.optimizedMonthlyCost,
+    res.monthlySavings,
+    res.levers.downgradeSavingsMonthly,
+    res.levers.cachingSavingsMonthly,
+    res.levers.batchSavingsMonthly,
+    res.levers.routingSavingsMonthly,
+    res.levers.committedSavingsMonthly,
+  ];
+  for (const value of values) {
+    assert.ok(Number.isFinite(value) && value >= 0, `expected finite non-negative number, got ${value}`);
+  }
+  const report = calculateCostReport([dirty]);
+  assert.ok(Number.isFinite(report.currentMonthlySpend) && report.currentMonthlySpend >= 0);
+  assert.ok(Number.isFinite(report.monthlySavings) && report.monthlySavings >= 0);
+});
+
+test('11. Sequential levers sum exactly to total savings (no double-counting)', () => {
+  const res = evaluateWorkloadLine(sampleLine);
+  const leverSum =
+    res.levers.downgradeSavingsMonthly +
+    res.levers.cachingSavingsMonthly +
+    res.levers.batchSavingsMonthly +
+    res.levers.routingSavingsMonthly +
+    res.levers.committedSavingsMonthly;
+  const totalSavings = res.currentMonthlyCost - res.optimizedMonthlyCost;
+  assert.ok(
+    Math.abs(leverSum - totalSavings) <= 0.06,
+    `lever sum (${leverSum}) should equal total savings (${totalSavings}) within rounding tolerance`
+  );
+});
+
+test('12. Share-link encoding round-trips and rejects malformed payloads', () => {
+  const unicodeLine: WorkloadLine = { ...sampleLine, label: 'Café ✓ support bot' };
+  const encoded = encodeWorkloadParam([unicodeLine]);
+
+  const decoded = decodeWorkloadParam(encoded);
+  assert.ok(decoded);
+  assert.equal(decoded.length, 1);
+  assert.equal(decoded[0].label, 'Café ✓ support bot');
+  assert.equal(decoded[0].modelId, sampleLine.modelId);
+
+  // Legacy links whose base64 `+` was turned into a space by URLSearchParams.
+  const withSpaces = decodeWorkloadParam(encoded.replace(/\+/g, ' '));
+  assert.deepEqual(withSpaces, decoded);
+
+  assert.equal(decodeWorkloadParam('not valid base64!!'), null);
+  assert.equal(sanitizeWorkloadLines({ nope: true }), null);
+  assert.equal(sanitizeWorkloadLines([]), null);
 });

@@ -9,21 +9,25 @@ export interface ParsedIntakeResult {
   valid: boolean;
   lines: WorkloadLine[];
   inferredFields: string[];
+  /** True when a billable LLM completion call was actually made. */
+  llmCalled?: boolean;
   error?: string;
 }
 
-function toSafeNumber(val: unknown, fallback: number, min = 0): number {
-  if (typeof val === 'number' && Number.isFinite(val) && val >= min) {
-    return val;
-  }
-  return fallback;
+function isCount(val: unknown): val is number {
+  return typeof val === 'number' && Number.isFinite(val) && val >= 0;
+}
+
+function isShare(val: unknown): val is number {
+  return typeof val === 'number' && Number.isFinite(val) && val >= 0 && val <= 1;
+}
+
+function toSafeNumber(val: unknown, fallback: number): number {
+  return isCount(val) ? val : fallback;
 }
 
 function toSafeShare(val: unknown, fallback = 0): number {
-  if (typeof val === 'number' && Number.isFinite(val)) {
-    return Math.max(0, Math.min(1, val));
-  }
-  return fallback;
+  return isShare(val) ? val : fallback;
 }
 
 export function validateAndNormalizeIntake(raw: unknown): ParsedIntakeResult {
@@ -51,15 +55,17 @@ export function validateAndNormalizeIntake(raw: unknown): ParsedIntakeResult {
 
   record.lines.forEach((item, idx) => {
     const obj = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    // Fields estimated for THIS line only — never accumulated across lines.
+    const lineInferred: string[] = [];
 
     const matchedModel = LLM_MODELS.find((m) => m.id === obj.modelId) ?? LLM_MODELS[0];
     if (obj.modelId !== matchedModel.id) {
-      inferredFields.push(`lines[${idx}].modelId`);
+      lineInferred.push('modelId');
     }
 
     const taskType: TaskType = VALID_TASKS.includes(obj.taskType as TaskType) ? (obj.taskType as TaskType) : 'chat';
     if (!VALID_TASKS.includes(obj.taskType as TaskType)) {
-      inferredFields.push(`lines[${idx}].taskType`);
+      lineInferred.push('taskType');
     }
 
     const qualityRequirement: QualityRequirement = VALID_QUALITIES.includes(
@@ -68,18 +74,37 @@ export function validateAndNormalizeIntake(raw: unknown): ParsedIntakeResult {
       ? (obj.qualityRequirement as QualityRequirement)
       : 'good_enough';
     if (!VALID_QUALITIES.includes(obj.qualityRequirement as QualityRequirement)) {
-      inferredFields.push(`lines[${idx}].qualityRequirement`);
+      lineInferred.push('qualityRequirement');
     }
 
-    const monthlyRequests = toSafeNumber(obj.monthlyRequests, 10000, 0);
-    if (typeof obj.monthlyRequests !== 'number') {
-      inferredFields.push(`lines[${idx}].monthlyRequests`);
+    const monthlyRequests = toSafeNumber(obj.monthlyRequests, 10_000);
+    if (!isCount(obj.monthlyRequests)) {
+      lineInferred.push('monthlyRequests');
     }
 
-    const avgInputTokens = toSafeNumber(obj.avgInputTokens, 800, 0);
-    const avgOutputTokens = toSafeNumber(obj.avgOutputTokens, 300, 0);
+    const avgInputTokens = toSafeNumber(obj.avgInputTokens, 800);
+    if (!isCount(obj.avgInputTokens)) {
+      lineInferred.push('avgInputTokens');
+    }
+
+    const avgOutputTokens = toSafeNumber(obj.avgOutputTokens, 300);
+    if (!isCount(obj.avgOutputTokens)) {
+      lineInferred.push('avgOutputTokens');
+    }
+
     const repeatedPrefixShare = toSafeShare(obj.repeatedPrefixShare, 0);
+    if (!isShare(obj.repeatedPrefixShare)) {
+      lineInferred.push('repeatedPrefixShare');
+    }
+
     const batchableShare = toSafeShare(obj.batchableShare, 0);
+    if (!isShare(obj.batchableShare)) {
+      lineInferred.push('batchableShare');
+    }
+
+    for (const field of lineInferred) {
+      inferredFields.push(`lines[${idx}].${field}`);
+    }
 
     normalizedLines.push({
       id: typeof obj.id === 'string' && obj.id ? obj.id : `line-${idx + 1}`,
@@ -93,7 +118,7 @@ export function validateAndNormalizeIntake(raw: unknown): ParsedIntakeResult {
       qualityRequirement,
       repeatedPrefixShare,
       batchableShare,
-      inferredFields: [...inferredFields],
+      inferredFields: lineInferred,
     });
   });
 
@@ -171,18 +196,28 @@ export async function parsePlainEnglishWithLlm(description: string): Promise<Par
         valid: false,
         lines: [],
         inferredFields: [],
+        llmCalled: true,
         error: 'LLM returned empty content. Please use the manual form.',
       };
     }
 
-    const parsedJson = JSON.parse(content);
-    return validateAndNormalizeIntake(parsedJson);
+    try {
+      return { ...validateAndNormalizeIntake(JSON.parse(content)), llmCalled: true };
+    } catch {
+      return {
+        valid: false,
+        lines: [],
+        inferredFields: [],
+        llmCalled: true,
+        error: 'Could not parse LLM output into a valid workload schema. Please use the manual form.',
+      };
+    }
   } catch {
     return {
       valid: false,
       lines: [],
       inferredFields: [],
-      error: 'Could not parse LLM output into a valid workload schema. Please use the manual form.',
+      error: 'Could not reach the AI intake service. Please use the manual form.',
     };
   }
 }

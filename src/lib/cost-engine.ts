@@ -106,16 +106,20 @@ function pickCheaperRoutingModel(
   return cheapestSmall;
 }
 
-function buildTopThreeOptions(line: WorkloadLine, recommendedModel: LlmModel): ModelOptionComparison[] {
+function buildTopThreeOptions(
+  line: WorkloadLine,
+  recommendedModel: LlmModel,
+  taskType: TaskType
+): ModelOptionComparison[] {
   const scored = LLM_MODELS.map((m) => {
     const cost = calculateRawModelCost(m, line.monthlyRequests, line.avgInputTokens, line.avgOutputTokens);
-    const rank = m.taskRanks[line.taskType];
+    const rank = m.taskRanks[taskType];
     const qualityFit =
       rank === 1
-        ? `Strong fit for ${TASK_LABELS[line.taskType]}`
+        ? `Strong fit for ${TASK_LABELS[taskType]}`
         : rank === 2
-          ? `Good fit for ${TASK_LABELS[line.taskType]}`
-          : `Basic/cheapest fit for ${TASK_LABELS[line.taskType]}`;
+          ? `Good fit for ${TASK_LABELS[taskType]}`
+          : `Basic/cheapest fit for ${TASK_LABELS[taskType]}`;
 
     const tradeOff =
       m.id === recommendedModel.id
@@ -153,6 +157,12 @@ function buildTopThreeOptions(line: WorkloadLine, recommendedModel: LlmModel): M
 
 export function evaluateWorkloadLine(line: WorkloadLine): LineCostResult {
   const currentModel = findModelById(line.modelId) ?? LLM_MODELS[0];
+  // Untrusted inputs (share links, storage) may carry invalid enums — normalize before use.
+  const taskType: TaskType = Object.hasOwn(TASK_LABELS, line.taskType) ? line.taskType : 'chat';
+  const qualityRequirement: QualityRequirement =
+    line.qualityRequirement === 'must_stay_frontier' || line.qualityRequirement === 'cheapest_that_works'
+      ? line.qualityRequirement
+      : 'good_enough';
   const reqs = clampNonNegative(line.monthlyRequests);
   const inTokens = clampNonNegative(line.avgInputTokens);
   const outTokens = clampNonNegative(line.avgOutputTokens);
@@ -162,14 +172,7 @@ export function evaluateWorkloadLine(line: WorkloadLine): LineCostResult {
   const currentMonthlyCost = calculateRawModelCost(currentModel, reqs, inTokens, outTokens);
 
   // Step 1: Model downgrade (deterministic selection respecting task quality tier)
-  const recommendedModel = selectRecommendedModel(
-    currentModel,
-    line.taskType,
-    line.qualityRequirement,
-    reqs,
-    inTokens,
-    outTokens
-  );
+  const recommendedModel = selectRecommendedModel(currentModel, taskType, qualityRequirement, reqs, inTokens, outTokens);
 
   const afterDowngradeCost = calculateRawModelCost(recommendedModel, reqs, inTokens, outTokens);
   const downgradeSavings = Math.max(0, currentMonthlyCost - afterDowngradeCost);
@@ -203,8 +206,8 @@ export function evaluateWorkloadLine(line: WorkloadLine): LineCostResult {
 
   // Step 4: Routing (send a conservative share of requests to a cheaper model when quality allows)
   let routingSavings = 0;
-  if (line.qualityRequirement !== 'must_stay_frontier' && workingSpend > 0) {
-    const smallModel = pickCheaperRoutingModel(recommendedModel, line.taskType, reqs, inTokens, outTokens);
+  if (qualityRequirement !== 'must_stay_frontier' && workingSpend > 0) {
+    const smallModel = pickCheaperRoutingModel(recommendedModel, taskType, reqs, inTokens, outTokens);
     if (smallModel) {
       const routedShare = ROUTING_EASY_SHARE * (1 - batchShare * 0.5);
       const routedPortionSpend = workingSpend * routedShare;
@@ -227,7 +230,7 @@ export function evaluateWorkloadLine(line: WorkloadLine): LineCostResult {
 
   const reason =
     recommendedModel.id !== currentModel.id
-      ? `Switching ${currentModel.name} to ${recommendedModel.name} for ${TASK_LABELS[line.taskType]} cuts base token cost while preserving required quality.`
+      ? `Switching ${currentModel.name} to ${recommendedModel.name} for ${TASK_LABELS[taskType]} cuts base token cost while preserving required quality.`
       : `Keeping ${currentModel.name} preserves quality while applying caching, batching, routing, and committed capacity discounts to lower spend.`;
 
   return {
@@ -241,7 +244,7 @@ export function evaluateWorkloadLine(line: WorkloadLine): LineCostResult {
     optimizedMonthlyCost: roundMoney(optimizedMonthlyCost),
     monthlySavings: roundMoney(monthlySavings),
     reason,
-    topThreeOptions: buildTopThreeOptions(line, recommendedModel),
+    topThreeOptions: buildTopThreeOptions(line, recommendedModel, taskType),
     levers: {
       downgradeSavingsMonthly: roundMoney(downgradeSavings),
       cachingSavingsMonthly: roundMoney(cachingSavings),

@@ -14,6 +14,7 @@ interface DailySpendEntry {
 }
 
 const ipBuckets = new Map<string, RateEntry>();
+const MAX_TRACKED_IPS = 5_000;
 let dailySpendState: DailySpendEntry = {
   dateKey: new Date().toISOString().slice(0, 10),
   estimatedSpendUsd: 0,
@@ -22,7 +23,8 @@ let dailySpendState: DailySpendEntry = {
 export function getClientIp(headers: Headers): string {
   const forwarded = headers.get('x-forwarded-for');
   if (forwarded) {
-    return forwarded.split(',')[0].trim();
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
   }
   return headers.get('x-real-ip')?.trim() || 'unknown-ip';
 }
@@ -53,11 +55,25 @@ export function validatePlainEnglishInput(text: unknown): {
   return { ok: true, cleaned };
 }
 
+// Bound memory: evict expired buckets once we hit capacity, then drop the oldest.
+function pruneIpBuckets(now: number): void {
+  if (ipBuckets.size < MAX_TRACKED_IPS) return;
+  for (const [ip, entry] of ipBuckets) {
+    if (now > entry.resetAt) ipBuckets.delete(ip);
+  }
+  while (ipBuckets.size >= MAX_TRACKED_IPS) {
+    const oldest = ipBuckets.keys().next().value;
+    if (oldest === undefined) break;
+    ipBuckets.delete(oldest);
+  }
+}
+
 export function checkIpRateLimit(ip: string): {
   allowed: boolean;
   retryAfterSeconds?: number;
 } {
   const now = Date.now();
+  pruneIpBuckets(now);
   const existing = ipBuckets.get(ip);
 
   if (!existing || now > existing.resetAt) {

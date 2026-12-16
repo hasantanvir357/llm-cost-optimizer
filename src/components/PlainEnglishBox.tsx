@@ -4,12 +4,25 @@ import React, { useState } from 'react';
 import type { WorkloadLine } from '../types/workload';
 
 interface PlainEnglishBoxProps {
-  onParsedLines: (lines: WorkloadLine[], inferredFields: string[]) => void;
+  onParsedLines: (lines: WorkloadLine[]) => void;
   onFocusManualForm: () => void;
+}
+
+interface IntakeResponse {
+  ok?: boolean;
+  error?: string;
+  lines?: WorkloadLine[];
+  inferredFields?: string[];
 }
 
 const SAMPLE_PROMPT =
   'We run a support bot on GPT-4o with about 40k chats a month, ~900 input tokens and ~250 output tokens, long system prompt (~60% repeated), and a nightly tagging job.';
+
+const secondaryButtonClass =
+  'rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400';
+
+const primaryButtonClass =
+  'inline-flex items-center gap-2 rounded-md bg-slate-900 px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function PlainEnglishBox({ onParsedLines, onFocusManualForm }: PlainEnglishBoxProps) {
   const [description, setDescription] = useState('');
@@ -36,19 +49,21 @@ export default function PlainEnglishBox({ onParsedLines, onFocusManualForm }: Pl
         body: JSON.stringify({ description: description.trim() }),
       });
 
-      const data = await res.json();
+      const data = (await res.json().catch(() => null)) as IntakeResponse | null;
 
-      if (!res.ok || !data.ok || !Array.isArray(data.lines) || data.lines.length === 0) {
+      if (!data || !res.ok || !data.ok || !Array.isArray(data.lines) || data.lines.length === 0) {
         setIsFallback(true);
         setStatusMessage(
-          data.error ||
+          data?.error ||
             'AI intake could not parse your description. Falling back to the manual form—please fill or adjust fields below.'
         );
         return;
       }
 
-      const inferred: string[] = Array.isArray(data.inferredFields) ? data.inferredFields : [];
-      onParsedLines(data.lines as WorkloadLine[], inferred);
+      const inferred = Array.isArray(data.inferredFields)
+        ? data.inferredFields.filter((field): field is string => typeof field === 'string')
+        : [];
+      onParsedLines(data.lines);
       setIsFallback(false);
       setStatusMessage(
         inferred.length > 0
@@ -66,52 +81,57 @@ export default function PlainEnglishBox({ onParsedLines, onFocusManualForm }: Pl
   return (
     <section
       aria-label="Plain-English workload intake"
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Describe Your Workload in Plain English (Optional AI Assist)
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            Step 1 · Optional AI intake
+          </p>
+          <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+            Describe your workload in plain English
           </h2>
-          <p className="text-xs text-slate-500">
-            AI only structures your description into form fields—all cost math runs deterministically in code.
+          <p className="text-[13px] leading-relaxed text-slate-500">
+            AI only structures your description into form fields — all cost math runs deterministically in code.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setDescription(SAMPLE_PROMPT)}
-          className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
-        >
+        <button type="button" onClick={() => setDescription(SAMPLE_PROMPT)} className={secondaryButtonClass}>
           Try sample text
         </button>
       </div>
 
       <form onSubmit={handleParse} className="space-y-3">
-        <textarea
-          rows={3}
-          maxLength={2000}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder='e.g., "We run a support bot on GPT-4o, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-600 focus:outline-none"
-        />
+        <div>
+          <label htmlFor="workload-description" className="sr-only">
+            Workload description
+          </label>
+          <textarea
+            id="workload-description"
+            rows={4}
+            maxLength={2000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder='e.g., "We run a support bot on GPT-4o, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
+            className="min-h-[96px] w-full resize-y rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 transition-colors placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+          />
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-slate-400">{description.length}/2000 characters</span>
+          <span className="text-[11px] tabular-nums text-slate-400" aria-hidden="true">
+            {description.length}/2000 characters
+          </span>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onFocusManualForm}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <button type="button" onClick={onFocusManualForm} className={secondaryButtonClass}>
               Use manual form
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              {loading ? 'Parsing...' : 'Fill form with AI'}
+            <button type="submit" disabled={loading} className={primaryButtonClass}>
+              {loading && (
+                <span
+                  className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                  aria-hidden="true"
+                />
+              )}
+              {loading ? 'Parsing…' : 'Fill form with AI'}
             </button>
           </div>
         </div>
@@ -120,7 +140,7 @@ export default function PlainEnglishBox({ onParsedLines, onFocusManualForm }: Pl
       {statusMessage && (
         <div
           role="status"
-          className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+          className={`mt-3 rounded-md border px-3 py-2 text-[13px] leading-relaxed ${
             isFallback
               ? 'border-amber-200 bg-amber-50 text-amber-900'
               : 'border-emerald-200 bg-emerald-50 text-emerald-900'

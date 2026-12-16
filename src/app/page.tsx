@@ -1,69 +1,108 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PlainEnglishBox from '../components/PlainEnglishBox';
+import WorkloadForm, { createDefaultLine } from '../components/WorkloadForm';
+import ResultsView from '../components/ResultsView';
+import { calculateCostReport } from '../lib/cost-engine';
+import { decodeWorkloadParam, sanitizeWorkloadLines } from '../lib/share-link';
+import type { WorkloadLine } from '../types/workload';
+
+const STORAGE_KEY = 'llm_cost_optimizer_lines_v1';
+
+function decodeLinesFromUrl(): WorkloadLine[] | null {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('w');
+  if (!raw) return null;
+  return decodeWorkloadParam(raw);
+}
+
+function scrollToSection(el: HTMLElement | null): void {
+  if (!el) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+export default function HomePage() {
+  const [lines, setLines] = useState<WorkloadLine[]>(() => [createDefaultLine()]);
+  const [hydrated, setHydrated] = useState(false);
+  const manualFormRef = useRef<HTMLDivElement | null>(null);
+
+  // Restore shared (?w=) or previously saved lines once after hydration.
+  // The restore is deferred out of the effect body (setState must not run
+  // synchronously in an effect) and to avoid a server/client render mismatch.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const fromUrl = decodeLinesFromUrl();
+      if (fromUrl) {
+        setLines(fromUrl);
+        setHydrated(true);
+        return;
+      }
+
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const restored = sanitizeWorkloadLines(JSON.parse(saved));
+          if (restored) setLines(restored);
+        }
+      } catch {
+        // Ignore corrupt storage and keep the default line
+      } finally {
+        setHydrated(true);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [lines, hydrated]);
+
+  const report = useMemo(() => calculateCostReport(lines), [lines]);
+
+  function handleParsedLines(parsedLines: WorkloadLine[]) {
+    setLines(parsedLines);
+    scrollToSection(manualFormRef.current);
+  }
+
+  function handleFocusManualForm() {
+    scrollToSection(manualFormRef.current);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <header className="space-y-3 border-b border-slate-200 pb-6">
+        <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+          6-provider deterministic cost analyzer
+        </span>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">LLM Cost Optimizer</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-slate-500">
+          Analyze monthly LLM API spend across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq — with sequential
+          optimization levers and zero double-counting.
+        </p>
+      </header>
+
+      <PlainEnglishBox onParsedLines={handleParsedLines} onFocusManualForm={handleFocusManualForm} />
+
+      <div ref={manualFormRef}>
+        <WorkloadForm
+          lines={lines}
+          onChangeLines={setLines}
+          onCalculate={() => scrollToSection(document.getElementById('results-section'))}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+
+      <div id="results-section" className="scroll-mt-6">
+        <ResultsView report={report} lines={lines} />
+      </div>
+    </main>
   );
 }
