@@ -79,6 +79,73 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Decorative background layer: faint math + provider watermark art. */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none print:hidden"
+      >
+        <span className="bg-art bg-art-amber absolute -left-4 top-[10%] -rotate-12 text-[6rem] leading-none sm:text-[8rem]">
+          +
+        </span>
+        <span className="bg-art bg-art-slate absolute right-[6%] top-[5%] rotate-6 text-[5rem] leading-none sm:text-[7rem]">
+          −
+        </span>
+        <span className="bg-art bg-art-amber absolute left-[10%] top-[62%] hidden rotate-12 text-[5rem] leading-none sm:block sm:text-[7rem]">
+          ×
+        </span>
+        <span className="bg-art bg-art-slate absolute -right-3 top-[46%] -rotate-6 text-[6rem] leading-none sm:text-[8rem]">
+          ÷
+        </span>
+        <span className="bg-art bg-art-amber absolute -top-4 left-[42%] hidden -rotate-3 text-[5rem] leading-none sm:block sm:text-[7rem]">
+          =
+        </span>
+        <span className="bg-art bg-art-slate absolute bottom-[3%] right-[16%] rotate-12 text-[5rem] leading-none sm:text-[7rem]">
+          %
+        </span>
+
+        <span className="bg-art bg-art-provider bg-art-amber absolute left-[2%] top-[34%] hidden -rotate-6 sm:block">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-24 w-24 sm:h-32 sm:w-32">
+            <circle cx="32" cy="32" r="8" />
+            <ellipse cx="32" cy="32" rx="22" ry="9" />
+            <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(60 32 32)" />
+            <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(120 32 32)" />
+          </svg>
+        </span>
+        <span className="bg-art bg-art-provider bg-art-slate absolute right-[2%] top-[24%] hidden rotate-6 sm:block">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-28 w-28 sm:h-36 sm:w-36">
+            <path d="M32 9 L54 55 H45 L32 27 L19 55 H10 Z" />
+            <path d="M25 43h14" />
+          </svg>
+        </span>
+        <span className="bg-art bg-art-provider bg-art-slate absolute bottom-[6%] left-[18%] hidden rotate-3 sm:block">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.6" className="h-20 w-20 sm:h-28 sm:w-28">
+            <path d="M52 32 A20 20 0 1 1 46 17" />
+            <path d="M52 17H34v8" />
+            <path d="M34 32h18" />
+          </svg>
+        </span>
+        <span className="bg-art bg-art-provider bg-art-amber absolute bottom-[8%] right-[19%] hidden -rotate-6 sm:block">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" className="h-24 w-24 sm:h-32 sm:w-32">
+            <path d="M12 25c10-8 18 8 28 0s12-2 12-2" />
+            <path d="M12 40c10-8 18 8 28 0s12-2 12-2" />
+            <path d="M20 15c6-4 12-4 18 0" />
+          </svg>
+        </span>
+        <span className="bg-art bg-art-provider bg-art-amber absolute -left-2 top-[72%] rotate-6">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-20 w-20 sm:h-28 sm:w-28">
+            <path d="M51 20c-13-8-29-1-29 13 0 12 12 20 25 16 8-2 13-9 10-16-3-6-11-7-15-2-3 4 0 9 5 9" />
+            <circle cx="43" cy="35" r="1.8" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span className="bg-art bg-art-provider bg-art-slate absolute -right-2 top-[70%] -rotate-3">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-20 w-20 sm:h-28 sm:w-28">
+            <rect x="16" y="16" width="32" height="32" rx="8" />
+            <rect x="26" y="26" width="12" height="12" rx="3" />
+            <path d="M32 8v8M32 48v8M8 32h8M48 32h8" />
+          </svg>
+        </span>
+      </div>
+
       {/* Sticky navbar — hidden when printing the report. */}
       <header className="sticky top-0 z-40 border-b border-stone-300/80 bg-stone-100/90 backdrop-blur-sm print:hidden">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">

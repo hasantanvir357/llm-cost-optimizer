@@ -28,15 +28,28 @@ body {
   font-family: var(--font-geist-sans);
 }
 
-/* Horizontal flow of math symbols along faint ledger lines; never interactive. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='64'><path d='M0 32h200' stroke='%23b45309' stroke-opacity='0.10' stroke-width='1' fill='none'/><g fill='%23b45309' fill-opacity='0.13' font-family='monospace' font-size='15' text-anchor='middle'><text x='20' y='37'>+</text><text x='53' y='37'>−</text><text x='86' y='37'>×</text><text x='119' y='37'>÷</text><text x='152' y='37'>=</text><text x='185' y='37'>%</text></g></svg>");
-  background-repeat: repeat;
+/* Faint, non-interactive watermark art for the fixed background layer. */
+.bg-art {
+  opacity: 0.08;
+}
+
+.bg-art-provider {
+  opacity: 0.06;
+}
+
+.bg-art-amber {
+  color: #b45309;
+}
+
+.bg-art-slate {
+  color: #475569;
+}
+
+@media (max-width: 639px) {
+  .bg-art,
+  .bg-art-provider {
+    opacity: 0.05;
+  }
 }
 
 /* Light fade/slide-in for major cards; opt-in via the `reveal` class. */
