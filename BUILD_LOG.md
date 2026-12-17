@@ -19,7 +19,7 @@
 ## Day 3 — 2026-12-17
 
 **Hours worked:** 2
-**Shipped today:** Refined shareable/printable report flow, documented user interview checklist and feedback notes, and verified end-to-end workload flows across local and deployed builds.
-**Learned:** Making shared reports self-contained with sanitized URL payloads and clear print/summary views makes stakeholder and mentor reviews much smoother.
-**Stuck on:** Keeping report layout clean and readable across desktop, mobile, and print views without clutter.
-**Tomorrow:** Incorporate user interview insights, run a mentor follow-up review, and finalize remaining build log entries ahead of the deadline.
+**Shipped today:** Added Print / Save PDF support and print-friendly styles to `ResultsView.tsx`, verified shareable URL (`?w=`) flow, configured separate local dev ports (`3000` for `llm-cost-optimizer` and `3001` for `greenbasket-client`), confirmed hydration warning came from a browser extension (`cz-shortcut-listen`), and documented structured 3-tier user interview feedback in `USER_INTERVIEWS.md`.
+**Learned:** Combining clean print/share states with honest deterministic calculations makes reports easier to review across beginner, intermediate, and senior developer perspectives.
+**Stuck on:** Resolving a temporary dual-project `localhost:3000` port overlap and Windows PowerShell `Get-Content -Raw` compatibility while updating the second project.
+**Tomorrow:** Do a final end-to-end polish pass, review the mentor follow-up checklist, and verify all documentation ahead of the deadline.
