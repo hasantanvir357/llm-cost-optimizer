@@ -129,8 +129,16 @@ export function validateAndNormalizeIntake(raw: unknown): ParsedIntakeResult {
   };
 }
 
+/** Stable, supported Gemini model used only for intake parsing (never for cost math). */
+const INTAKE_MODEL = 'gemini-3.5-flash-lite';
+
 /** Gemini REST endpoint used for structured workload parsing. */
-const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${INTAKE_MODEL}:generateContent`;
+
+/** Server-only key lookup. Do not import/call this from a Client Component. */
+export function getGeminiApiKey(): string | undefined {
+  return process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim() || undefined;
+}
 
 /** Field order shared by the response schema's `required` and `propertyOrdering`. */
 const LINE_FIELDS = [
@@ -198,15 +206,65 @@ If a number or share is not stated, provide a reasonable estimate and only retur
 
 interface GeminiCandidatesResponse {
   candidates?: Array<{
-    content?: { parts?: Array<{ text?: unknown }> };
+    content?: { parts?: Array<{ text?: unknown; thought?: boolean }> };
+    finishReason?: string;
+    finishMessage?: string;
   }>;
+  promptFeedback?: { blockReason?: string };
+}
+
+function describeGeminiFailure(status: number, statusText: string, body: unknown): string {
+  let reason = '';
+  if (typeof body === 'string') {
+    reason = body.trim();
+  } else if (body && typeof body === 'object') {
+    const error = (body as { error?: { message?: unknown; status?: unknown } }).error;
+    if (error && typeof error === 'object') {
+      const message = typeof error.message === 'string' ? error.message.trim() : '';
+      const apiStatus = typeof error.status === 'string' ? error.status.trim() : '';
+      reason = [apiStatus, message].filter(Boolean).join(': ');
+    }
+  }
+  reason = reason.replace(/\s+/g, ' ').slice(0, 300);
+
+  const hint =
+    status === 401 || status === 403
+      ? 'Check that GEMINI_API_KEY (or GOOGLE_API_KEY) is valid and enabled for the Generative Language API.'
+      : status === 404
+        ? `Check that model "${INTAKE_MODEL}" and the REST endpoint are available to this key.`
+        : status === 429
+          ? 'Gemini quota or rate limit reached; retry later.'
+          : status >= 500
+            ? 'Gemini service error; retry later.'
+            : status === 400
+              ? 'Check the key, model name, and request schema.'
+              : 'Check the Gemini API configuration.';
+
+  const http = `HTTP ${status}${statusText ? ` ${statusText}` : ''}${reason ? `: ${reason}` : ''}`;
+  return `Gemini request failed (${http}). ${hint} Falling back to the manual workload form.`;
+}
+
+async function readErrorBody(response: Response): Promise<unknown> {
+  const text = await response.text().catch(() => '');
+  if (!text) return '';
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}
+
+function parseWorkloadJson(text: string): unknown {
+  const json = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+  return JSON.parse(json);
 }
 
 export async function parsePlainEnglishWithLlm(description: string): Promise<ParsedIntakeResult> {
-  const aiDisabled = process.env.AI_INTAKE_ENABLED === 'false';
-  const apiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
-
-  if (aiDisabled) {
+  if (process.env.AI_INTAKE_ENABLED === 'false') {
     return {
       valid: false,
       lines: [],
@@ -215,13 +273,14 @@ export async function parsePlainEnglishWithLlm(description: string): Promise<Par
     };
   }
 
+  const apiKey = getGeminiApiKey();
   if (!apiKey) {
     return {
       valid: false,
       lines: [],
       inferredFields: [],
       error:
-        'AI intake is not configured: set GEMINI_API_KEY (or GOOGLE_API_KEY) to enable it. Please fill out the manual workload form below.',
+        'AI intake is not configured: set GEMINI_API_KEY (or GOOGLE_API_KEY) in the server environment. Please fill out the manual workload form below.',
     };
   }
 
@@ -236,7 +295,7 @@ export async function parsePlainEnglishWithLlm(description: string): Promise<Par
         systemInstruction: { parts: [{ text: INTAKE_SYSTEM_PROMPT }] },
         contents: [{ role: 'user', parts: [{ text: description }] }],
         generationConfig: {
-          temperature: 0.1,
+          // Newer Gemini models deprecate sampling controls such as temperature.
           maxOutputTokens: 2048,
           responseMimeType: 'application/json',
           responseSchema: INTAKE_RESPONSE_SCHEMA,
@@ -245,11 +304,12 @@ export async function parsePlainEnglishWithLlm(description: string): Promise<Par
     });
 
     if (!response.ok) {
+      const errorBody = await readErrorBody(response);
       return {
         valid: false,
         lines: [],
         inferredFields: [],
-        error: `Gemini intake request failed (${response.status}). Falling back to manual form.`,
+        error: describeGeminiFailure(response.status, response.statusText, errorBody),
       };
     }
 
@@ -262,41 +322,56 @@ export async function parsePlainEnglishWithLlm(description: string): Promise<Par
         lines: [],
         inferredFields: [],
         llmCalled: true,
-        error: 'Gemini returned an unreadable response. Please use the manual form.',
+        error: `Gemini returned an unreadable response (HTTP ${response.status}). Please use the manual form.`,
       };
     }
 
-    const content = (data?.candidates?.[0]?.content?.parts ?? [])
-      .map((part) => (typeof part.text === 'string' ? part.text : ''))
-      .join('');
-    if (!content.trim()) {
+    const blockReason = data?.promptFeedback?.blockReason;
+    if (blockReason) {
       return {
         valid: false,
         lines: [],
         inferredFields: [],
         llmCalled: true,
-        error: 'LLM returned empty content. Please use the manual form.',
+        error: `Gemini blocked the request (${blockReason}). Rephrase your description or use the manual form.`,
+      };
+    }
+
+    const candidate = data?.candidates?.[0];
+    const content = (candidate?.content?.parts ?? [])
+      .filter((part) => part.thought !== true)
+      .map((part) => (typeof part.text === 'string' ? part.text : ''))
+      .join('');
+    if (!content.trim()) {
+      const detail = [candidate?.finishReason, candidate?.finishMessage].filter(Boolean).join(': ');
+      return {
+        valid: false,
+        lines: [],
+        inferredFields: [],
+        llmCalled: true,
+        error: `Gemini returned empty content${detail ? ` (${detail})` : ''}. Please use the manual form.`,
       };
     }
 
     try {
       // Validate/sanitize enums, model ids and numeric bounds before trusting the result.
-      return { ...validateAndNormalizeIntake(JSON.parse(content)), llmCalled: true };
+      return { ...validateAndNormalizeIntake(parseWorkloadJson(content)), llmCalled: true };
     } catch {
       return {
         valid: false,
         lines: [],
         inferredFields: [],
         llmCalled: true,
-        error: 'Could not parse LLM output into a valid workload schema. Please use the manual form.',
+        error: 'Could not parse Gemini output into a valid workload schema. Please use the manual form.',
       };
     }
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
     return {
       valid: false,
       lines: [],
       inferredFields: [],
-      error: 'Could not reach the AI intake service. Please use the manual form.',
+      error: `Could not reach the Gemini API (network error${detail ? `: ${detail}` : ''}). Please use the manual form.`,
     };
   }
 }

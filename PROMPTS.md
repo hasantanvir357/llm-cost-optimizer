@@ -2,7 +2,7 @@
 
 ## Plain-English Workload Intake Prompt
 
-The server route `src/app/api/parse-workload/route.ts` uses a structured JSON response format (`response_format: { type: "json_object" }`) with low temperature (`0.1`) to map plain-English workload descriptions into `WorkloadLine[]`.
+The server route `src/app/api/parse-workload/route.ts` calls the Gemini REST API (`v1beta/models/gemini-3.5-flash-lite:generateContent`) through `src/lib/ai-intake.ts`. It uses `responseMimeType: "application/json"` plus `responseSchema` for structured output to map plain-English workload descriptions into `WorkloadLine[]`. The API key is read only on the server from `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), and new Gemini models avoid deprecated sampling parameters such as `temperature`.
 
 ### Output Schema
 

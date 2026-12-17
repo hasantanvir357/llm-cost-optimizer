@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import PlainEnglishBox from '../components/PlainEnglishBox';
 import WorkloadForm, { createDefaultLine } from '../components/WorkloadForm';
 import ResultsView from '../components/ResultsView';
@@ -82,7 +83,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-40 border-b border-stone-300/80 bg-stone-100/90 backdrop-blur-sm print:hidden">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           {/* Brand block */}
-          <a href="/" className="brand inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-100/60 py-1.5 pl-1.5 pr-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+          <Link href="/" className="brand inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-100/60 py-1.5 pl-1.5 pr-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
             <span className="emblem flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-300/70 bg-white/90 text-indigo-600">
               {/* Calculator + ruler emblem */}
               <svg
@@ -101,7 +102,7 @@ export default function HomePage() {
               </svg>
             </span>
             <span className="text-sm font-bold tracking-tight text-slate-900 sm:text-[15px]">LLM Cost Optimizer</span>
-          </a>
+          </Link>
 
           {/* Step blocks (desktop) + prominent status block */}
           <nav aria-label="Steps" className="flex flex-wrap items-center gap-1.5">
