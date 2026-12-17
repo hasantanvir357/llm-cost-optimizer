@@ -5,7 +5,7 @@
   --font-geist-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
   --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --background: #f5f5f4; /* stone-100 */
+  --background: #faf6ec; /* warm cream */
   --foreground: #0f172a; /* slate-900 */
 }
 
@@ -17,25 +17,25 @@
 }
 
 body {
-  /* Warm stone base with soft indigo + teal tinting — calculator/accounting feel. */
-  background-color: #f5f5f4;
+  /* Warm papaya / creamy ledger base — ivory cards stand out without glare. */
+  background-color: #faf6ec;
   background-image:
-    radial-gradient(1100px 480px at 8% -10%, rgba(224, 231, 255, 0.6), transparent 60%),
-    radial-gradient(900px 460px at 96% 4%, rgba(204, 251, 241, 0.5), transparent 55%),
-    linear-gradient(180deg, #f8fafc, #f5f5f4 65%);
+    radial-gradient(1100px 480px at 8% -10%, rgba(255, 226, 194, 0.65), transparent 60%),
+    radial-gradient(900px 460px at 96% 4%, rgba(255, 244, 204, 0.55), transparent 55%),
+    linear-gradient(180deg, #fdfaf3, #faf6ec 65%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-geist-sans);
 }
 
-/* Faint measurement-tick grid + math-symbol motif behind all content. */
+/* Horizontal flow of math symbols along faint ledger lines; never interactive. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='none' stroke='%2364748b' stroke-opacity='0.14' stroke-width='1'><path d='M0 60h120M60 0v120'/><path d='M0 15h5M0 30h9M0 45h5M0 75h9M0 90h5M0 105h9M15 0v5M30 0v9M45 0v5M75 0v9M90 0v5M105 0v9'/></g><g fill='%2364748b' fill-opacity='0.16' font-family='monospace' font-size='15'><text x='9' y='52'>+</text><text x='74' y='26'>÷</text><text x='36' y='92'>=</text><text x='86' y='104'>×</text><text x='16' y='116'>−</text></g></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='64'><path d='M0 32h200' stroke='%23b45309' stroke-opacity='0.10' stroke-width='1' fill='none'/><g fill='%23b45309' fill-opacity='0.13' font-family='monospace' font-size='15' text-anchor='middle'><text x='20' y='37'>+</text><text x='53' y='37'>−</text><text x='86' y='37'>×</text><text x='119' y='37'>÷</text><text x='152' y='37'>=</text><text x='185' y='37'>%</text></g></svg>");
   background-repeat: repeat;
 }
 

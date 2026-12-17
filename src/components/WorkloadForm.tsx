@@ -29,9 +29,9 @@ const QUALITY_OPTIONS: { value: QualityRequirement; label: string }[] = [
 
 const labelClass = 'mb-1.5 block text-[13px] font-medium text-slate-700';
 const controlClass =
-  'w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20';
+  'w-full rounded-md border border-stone-300/70 bg-white px-2.5 py-2 text-[13px] text-slate-900 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20';
 const secondaryButtonClass =
-  'rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500';
+  'rounded-md border border-stone-300/70 bg-white px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500';
 
 /** Deterministic default line whose id/label never collide with existing lines. */
 export function createDefaultLine(lines: WorkloadLine[] = []): WorkloadLine {
@@ -87,7 +87,7 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
   return (
     <section
       aria-label="Workload configuration form"
-      className="lift space-y-5 rounded-xl border border-slate-300/70 bg-white/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6"
+      className="lift space-y-5 rounded-xl border border-stone-300/80 bg-white/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
@@ -112,10 +112,10 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
           const providerModels = LLM_MODELS.filter((m) => m.provider === (line.provider as ProviderId));
 
           return (
-            <div key={line.id} className="lift space-y-3 rounded-lg border border-slate-300/60 bg-stone-100/60 p-4">
+            <div key={line.id} className="lift space-y-3 rounded-lg border border-stone-300/70 bg-stone-100/60 p-4">
               <div className="flex items-center gap-2">
                 <span
-                  className="shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium tabular-nums text-slate-500"
+                  className="shrink-0 rounded-md border border-stone-300/70 bg-white px-2 py-1 text-[11px] font-medium tabular-nums text-slate-500"
                   aria-hidden="true"
                 >
                   #{index + 1}
@@ -125,7 +125,7 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
                   value={line.label}
                   onChange={(e) => updateLine(line.id, { label: e.target.value })}
                   aria-label={`Workload ${index + 1} label`}
-                  className="w-full max-w-xs rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[13px] font-medium text-slate-900 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                  className="w-full max-w-xs rounded-md border border-stone-300/70 bg-white px-2.5 py-2 text-[13px] font-medium text-slate-900 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
                 />
                 {lines.length > 1 && (
                   <button

@@ -81,7 +81,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
   return (
     <section
       aria-label="Cost optimization results"
-      className="lift space-y-6 rounded-xl border border-slate-300/70 bg-white/90 p-5 shadow-xs print:border-slate-300 print:shadow-none sm:p-6"
+      className="lift space-y-6 rounded-xl border border-stone-300/80 bg-white/90 p-5 shadow-xs print:border-slate-300 print:shadow-none sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="space-y-1">
@@ -96,7 +96,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            className="rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
             {linkStatus === 'copied'
               ? 'Share link copied'
@@ -157,7 +157,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
       )}
 
       {report.statusNote === 'already_efficient' && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[13px] leading-relaxed text-slate-700">
+        <div className="rounded-lg border border-stone-300/70 bg-slate-50 px-4 py-3 text-[13px] leading-relaxed text-slate-700">
           <strong>Already lean / low headroom (&lt;$50/month):</strong> Your current workload is already cost-efficient.
           No artificial savings are added; re-check when provider pricing or traffic volume changes.
         </div>
@@ -200,7 +200,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
         {report.lines.map((lineRes, idx) => (
           <div
             key={lineRes.lineId}
-            className="lift space-y-3 rounded-lg border border-slate-300/70 bg-white/70 p-4 print:break-inside-avoid"
+            className="lift space-y-3 rounded-lg border border-stone-300/80 bg-white/70 p-4 print:break-inside-avoid"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-0.5">
@@ -225,7 +225,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
             <div className="overflow-x-auto">
               <table className="w-full min-w-140 border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[11px] tracking-wider text-slate-500 uppercase">
+                  <tr className="border-b border-stone-300/70 text-[11px] tracking-wider text-slate-500 uppercase">
                     <th className="py-1.5 pr-3 font-semibold">Model Option</th>
                     <th className="py-1.5 pr-3 font-semibold">Est. Monthly</th>
                     <th className="py-1.5 pr-3 font-semibold">Quality Fit</th>

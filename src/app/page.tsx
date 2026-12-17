@@ -79,7 +79,7 @@ export default function HomePage() {
   return (
     <>
       {/* Sticky navbar — hidden when printing the report. */}
-      <header className="sticky top-0 z-40 border-b border-slate-300/70 bg-stone-100/90 backdrop-blur-sm print:hidden">
+      <header className="sticky top-0 z-40 border-b border-stone-300/80 bg-stone-100/90 backdrop-blur-sm print:hidden">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           {/* Brand block */}
           <a href="/" className="brand inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-100/60 py-1.5 pl-1.5 pr-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
@@ -105,15 +105,15 @@ export default function HomePage() {
 
           {/* Step blocks (desktop) + prominent status block */}
           <nav aria-label="Steps" className="flex flex-wrap items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 rounded-lg border border-slate-300/70 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-lg border border-stone-300/80 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
               <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold tabular-nums text-white">1</span>
               Describe
             </span>
-            <span className="hidden items-center gap-1.5 rounded-lg border border-slate-300/70 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-lg border border-stone-300/80 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
               <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold tabular-nums text-white">2</span>
               Configure
             </span>
-            <span className="hidden items-center gap-1.5 rounded-lg border border-slate-300/70 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-lg border border-stone-300/80 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
               <span className="flex h-5 w-5 items-center justify-center rounded bg-slate-700 text-[10px] font-bold tabular-nums text-white">3</span>
               Results
             </span>
@@ -126,8 +126,8 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <header className="reveal space-y-3 border-b border-slate-200 pb-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <header className="reveal space-y-3 border-b border-stone-300/70 pb-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-stone-300/70 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             6-provider deterministic cost analyzer
           </span>
