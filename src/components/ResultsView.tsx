@@ -81,7 +81,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
   return (
     <section
       aria-label="Cost optimization results"
-      className="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs print:border-slate-300 print:shadow-none sm:p-6"
+      className="lift space-y-6 rounded-xl border border-slate-300/70 bg-white/90 p-5 shadow-xs print:border-slate-300 print:shadow-none sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="space-y-1">
@@ -108,42 +108,42 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
           <button
             type="button"
             onClick={handlePrintReport}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
             Print / Save PDF
           </button>
         </div>
       </div>
 
-      {/* Top KPI Cards */}
+      {/* Top KPI Cards — distinct tinted metric tiles */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-          <div className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Current Monthly Spend</div>
-          <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        <div className="lift rounded-lg border border-indigo-200 bg-indigo-50/70 p-4">
+          <div className="text-[11px] font-semibold tracking-wider text-indigo-700 uppercase">Current Monthly Spend</div>
+          <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-indigo-950">
             {usd(report.currentMonthlySpend)}
           </div>
         </div>
 
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4">
+        <div className="lift rounded-lg border border-emerald-300 bg-emerald-50/70 p-4 shadow-[0_1px_2px_rgba(5,150,105,0.10)]">
           <div className="text-[11px] font-semibold tracking-wider text-emerald-800 uppercase">
             Estimated Monthly Savings
           </div>
-          <div className="mt-1 text-2xl font-semibold tracking-tight text-emerald-700 tabular-nums">
+          <div className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-emerald-700">
             {usd(report.monthlySavings)}
           </div>
-          <div className="mt-0.5 text-xs text-emerald-800 tabular-nums">
+          <div className="mt-0.5 text-xs font-medium text-emerald-800 tabular-nums">
             Optimized: {usd(report.optimizedMonthlySpend)}/mo (−{savingsRate.toFixed(1)}%)
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-          <div className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+        <div className="lift rounded-lg border border-teal-200 bg-teal-50/70 p-4">
+          <div className="text-[11px] font-semibold tracking-wider text-teal-700 uppercase">
             Estimated Annual Savings
           </div>
-          <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+          <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-teal-800">
             {usd(report.annualSavings)}
           </div>
-          <div className="mt-0.5 text-xs text-slate-500">12-month run-rate</div>
+          <div className="mt-0.5 text-xs text-teal-700">12-month run-rate</div>
         </div>
       </div>
 
@@ -179,7 +179,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
                   <span className="font-medium text-slate-700">{item.label}</span>
                   <span className="font-semibold text-slate-900">{usd(item.amount)}/mo</span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
                   <div
                     className={`h-full rounded-full transition-[width] duration-500 ease-out ${item.color}`}
                     style={{ width: `${widthPct}%` }}
@@ -200,7 +200,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
         {report.lines.map((lineRes, idx) => (
           <div
             key={lineRes.lineId}
-            className="space-y-3 rounded-lg border border-slate-200 p-4 print:break-inside-avoid"
+            className="lift space-y-3 rounded-lg border border-slate-300/70 bg-white/70 p-4 print:break-inside-avoid"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-0.5">
@@ -223,7 +223,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+              <table className="w-full min-w-140 border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] tracking-wider text-slate-500 uppercase">
                     <th className="py-1.5 pr-3 font-semibold">Model Option</th>

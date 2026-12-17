@@ -79,42 +79,46 @@ export default function HomePage() {
   return (
     <>
       {/* Sticky navbar — hidden when printing the report. */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-slate-50/85 backdrop-blur-sm print:hidden">
-        <div className="mx-auto flex h-12 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:h-14 sm:px-6">
-          <a href="/" className="flex min-w-0 items-center gap-2.5">
-            {/* Calculator symbol */}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-6 w-6 shrink-0 text-indigo-600"
-              aria-hidden="true"
-            >
-              <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
-              <rect x="7" y="5.5" width="10" height="4" rx="1" className="fill-indigo-500/15" />
-              <path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01M16.5 17h.01" />
-            </svg>
-            <span className="truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-              LLM Cost Optimizer
+      <header className="sticky top-0 z-40 border-b border-slate-300/70 bg-stone-100/90 backdrop-blur-sm print:hidden">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          {/* Brand block */}
+          <a href="/" className="brand inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-100/60 py-1.5 pl-1.5 pr-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+            <span className="emblem flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-300/70 bg-white/90 text-indigo-600">
+              {/* Calculator + ruler emblem */}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <rect x="7" y="2.5" width="14" height="19" rx="2" />
+                <path d="M10 6.5h8M10 11h.01M14 11h.01M18 11h.01M10 15h.01M14 15h.01M18 15h.01M10 18.5h.01M14 18.5h.01M18 18.5h.01" />
+                <path d="M3 3v18M3 3h2M3 8h1.5M3 13h2M3 18h1.5" />
+              </svg>
             </span>
+            <span className="text-sm font-bold tracking-tight text-slate-900 sm:text-[15px]">LLM Cost Optimizer</span>
           </a>
 
-          {/* Step badges (desktop) + live status badge */}
-          <nav aria-label="Steps" className="flex items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
-              <span className="text-indigo-600">1</span> Describe
+          {/* Step blocks (desktop) + prominent status block */}
+          <nav aria-label="Steps" className="flex flex-wrap items-center gap-1.5">
+            <span className="hidden items-center gap-1.5 rounded-lg border border-slate-300/70 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
+              <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold tabular-nums text-white">1</span>
+              Describe
             </span>
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
-              <span className="text-indigo-600">2</span> Configure
+            <span className="hidden items-center gap-1.5 rounded-lg border border-slate-300/70 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
+              <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-600 text-[10px] font-bold tabular-nums text-white">2</span>
+              Configure
             </span>
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
-              <span className="text-indigo-600">3</span> Results
+            <span className="hidden items-center gap-1.5 rounded-lg border border-slate-300/70 bg-white/85 py-1.5 pl-1.5 pr-3 text-[11px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:inline-flex">
+              <span className="flex h-5 w-5 items-center justify-center rounded bg-slate-700 text-[10px] font-bold tabular-nums text-white">3</span>
+              Results
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium tabular-nums text-emerald-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold tabular-nums text-white shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-white/85" aria-hidden="true" />
               {lines.length} {lines.length === 1 ? 'line' : 'lines'}
             </span>
           </nav>
@@ -134,7 +138,7 @@ export default function HomePage() {
           </p>
         </header>
 
-        <div className="reveal">
+        <div className="reveal lift">
           <PlainEnglishBox onParsedLines={handleParsedLines} onFocusManualForm={handleFocusManualForm} />
         </div>
 
