@@ -15,3 +15,11 @@
 **Learned:** Strict input sanitization, safe URL encoding, and sequential lever math keep calculations deterministic and UI state resilient across reloads and shareable links.
 **Stuck on:** Resolving a `LayoutProps` type error and Node 24 test-flag alignment in GitHub Actions CI before getting a green run.
 **Tomorrow:** Polish any remaining edge cases, prepare shareable/printable report flow, and run a mentor follow-up review ahead of the deadline.
+
+## Day 3 — 2026-12-17
+
+**Hours worked:** 2
+**Shipped today:** Refined shareable/printable report flow, documented user interview checklist and feedback notes, and verified end-to-end workload flows across local and deployed builds.
+**Learned:** Making shared reports self-contained with sanitized URL payloads and clear print/summary views makes stakeholder and mentor reviews much smoother.
+**Stuck on:** Keeping report layout clean and readable across desktop, mobile, and print views without clutter.
+**Tomorrow:** Incorporate user interview insights, run a mentor follow-up review, and finalize remaining build log entries ahead of the deadline.
