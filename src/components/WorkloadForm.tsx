@@ -29,9 +29,9 @@ const QUALITY_OPTIONS: { value: QualityRequirement; label: string }[] = [
 
 const labelClass = 'mb-1.5 block text-[13px] font-medium text-slate-700';
 const controlClass =
-  'w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10';
+  'w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20';
 const secondaryButtonClass =
-  'rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400';
+  'rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500';
 
 /** Deterministic default line whose id/label never collide with existing lines. */
 export function createDefaultLine(lines: WorkloadLine[] = []): WorkloadLine {
@@ -125,7 +125,7 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
                   value={line.label}
                   onChange={(e) => updateLine(line.id, { label: e.target.value })}
                   aria-label={`Workload ${index + 1} label`}
-                  className="w-full max-w-xs rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] font-medium text-slate-900 transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  className="w-full max-w-xs rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[13px] font-medium text-slate-900 transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
                 />
                 {lines.length > 1 && (
                   <button
@@ -300,7 +300,7 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
                         repeatedPrefixShare: (Number(e.target.value) || 0) / 100,
                       })
                     }
-                    className="w-full accent-slate-900"
+                    className="w-full accent-indigo-600 transition"
                   />
                 </div>
 
@@ -324,7 +324,7 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
                         batchableShare: (Number(e.target.value) || 0) / 100,
                       })
                     }
-                    className="w-full accent-slate-900"
+                    className="w-full accent-indigo-600 transition"
                   />
                 </div>
               </div>
@@ -338,7 +338,7 @@ export default function WorkloadForm({ lines, onChangeLines, onCalculate }: Work
         <button
           type="button"
           onClick={onCalculate}
-          className="rounded-md bg-slate-900 px-4 py-2 text-[13px] font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          className="rounded-md bg-indigo-600 px-4 py-2 text-[13px] font-medium text-white shadow-sm transition hover:-translate-y-px hover:bg-indigo-700 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:translate-y-0"
         >
           Calculate cost &amp; savings ↓
         </button>

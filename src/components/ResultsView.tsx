@@ -18,6 +18,11 @@ function encodeLinesForShareUrl(lines: WorkloadLine[]): string {
   return encodeURIComponent(btoa(binary));
 }
 
+/** Locale-aware USD display (2 decimals, thousands separators) — display only. */
+function usd(value: number): string {
+  return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export default function ResultsView({ report, lines }: ResultsViewProps) {
   const [linkStatus, setLinkStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
@@ -115,7 +120,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
           <div className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Current Monthly Spend</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
-            ${report.currentMonthlySpend.toFixed(2)}
+            {usd(report.currentMonthlySpend)}
           </div>
         </div>
 
@@ -124,11 +129,10 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
             Estimated Monthly Savings
           </div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-emerald-700 tabular-nums">
-            ${report.monthlySavings.toFixed(2)}
+            {usd(report.monthlySavings)}
           </div>
           <div className="mt-0.5 text-xs text-emerald-800 tabular-nums">
-            Optimized: ${report.optimizedMonthlySpend.toFixed(2)}/mo (−
-            {savingsRate.toFixed(1)}%)
+            Optimized: {usd(report.optimizedMonthlySpend)}/mo (−{savingsRate.toFixed(1)}%)
           </div>
         </div>
 
@@ -137,7 +141,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
             Estimated Annual Savings
           </div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
-            ${report.annualSavings.toFixed(2)}
+            {usd(report.annualSavings)}
           </div>
           <div className="mt-0.5 text-xs text-slate-500">12-month run-rate</div>
         </div>
@@ -173,11 +177,11 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
               <div key={item.label} className="space-y-1">
                 <div className="flex justify-between text-xs tabular-nums">
                   <span className="font-medium text-slate-700">{item.label}</span>
-                  <span className="font-semibold text-slate-900">${item.amount.toFixed(2)}/mo</span>
+                  <span className="font-semibold text-slate-900">{usd(item.amount)}/mo</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${item.color}`}
+                    className={`h-full rounded-full transition-[width] duration-500 ease-out ${item.color}`}
                     style={{ width: `${widthPct}%` }}
                   />
                 </div>
@@ -209,17 +213,17 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
                 <p className="text-xs leading-relaxed text-slate-600">{lineRes.reason}</p>
               </div>
 
-              <div className="text-right text-xs tabular-nums">
+              <div className="w-full text-left text-xs tabular-nums sm:w-auto sm:text-right">
                 <div className="text-slate-600">
                   {lineRes.currentModelName} →{' '}
                   <strong className="text-slate-900">{lineRes.recommendedModelName}</strong>
                 </div>
-                <div className="font-semibold text-emerald-700">Save ${lineRes.monthlySavings.toFixed(2)}/mo</div>
+                <div className="font-semibold text-emerald-700">Save {usd(lineRes.monthlySavings)}/mo</div>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
+              <table className="w-full min-w-[560px] border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] tracking-wider text-slate-500 uppercase">
                     <th className="py-1.5 pr-3 font-semibold">Model Option</th>
@@ -246,7 +250,7 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
                             </span>
                           )}
                         </td>
-                        <td className="py-2 pr-3 font-medium text-slate-800">${opt.estimatedMonthlyCost.toFixed(2)}</td>
+                        <td className="py-2 pr-3 font-medium text-slate-800">{usd(opt.estimatedMonthlyCost)}</td>
                         <td className="py-2 pr-3 text-slate-600">{opt.qualityFit}</td>
                         <td className="py-2 text-slate-600">{opt.tradeOff}</td>
                       </tr>
