@@ -2,12 +2,13 @@
   "name": "llm-cost-optimizer",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/cost-engine.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/cost-engine.test.ts src/lib/report-store.test.ts"
   },
   "dependencies": {
     "next": "16.5.1",

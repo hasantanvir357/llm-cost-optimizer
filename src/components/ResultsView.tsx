@@ -2,10 +2,13 @@
 
 import React, { useState } from 'react';
 import type { CostReportSummary, WorkloadLine } from '../types/workload';
+import LeadCaptureModal from './LeadCaptureModal';
 
 interface ResultsViewProps {
   report: CostReportSummary;
   lines: WorkloadLine[];
+  /** Hide the save/lead button when viewing an already-saved report page. */
+  showSave?: boolean;
 }
 
 function encodeLinesForShareUrl(lines: WorkloadLine[]): string {
@@ -23,7 +26,7 @@ function usd(value: number): string {
   return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export default function ResultsView({ report, lines }: ResultsViewProps) {
+export default function ResultsView({ report, lines, showSave = true }: ResultsViewProps) {
   const [linkStatus, setLinkStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const leverItems = [
@@ -112,6 +115,8 @@ export default function ResultsView({ report, lines }: ResultsViewProps) {
           >
             Print / Save PDF
           </button>
+
+          {showSave && <LeadCaptureModal lines={lines} />}
         </div>
       </div>
 

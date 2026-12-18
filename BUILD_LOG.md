@@ -23,3 +23,11 @@
 **Learned:** Combining clean print/share states with honest deterministic calculations makes reports easier to review across beginner, intermediate, and senior developer perspectives.
 **Stuck on:** Resolving a temporary dual-project `localhost:3000` port overlap and Windows PowerShell `Get-Content -Raw` compatibility while updating the second project.
 **Tomorrow:** Do a final end-to-end polish pass, review the mentor follow-up checklist, and verify all documentation ahead of the deadline.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** 1
+**Shipped today:** Audited the repository against assignment requirements, reviewed staged doc/config updates (`README.md`, `ARCHITECTURE.md`, `TESTS.md`, `package.json`, and renamed root markdown files), migrated AI intake to Groq with Gemini/fallback checks, refined UI styling/background/favicon, and prepared OpenCode prompts for remaining MVP gaps.
+**Learned:** Keeping automated audits separated from human-only deliverables (like real customer interviews and honest logs) prevents gaps and keeps review clear.
+**Stuck on:** Temporary live-site connection timeout (`ERR_CONNECTION_TIMED_OUT`) and completing the remaining lead-capture, `/report/[id]`, and OG metadata work.
+**Tomorrow:** Run the OpenCode prompt for lead capture, `/report/[id]`, and OG metadata, verify live deployment, and record remaining day entries honestly.
